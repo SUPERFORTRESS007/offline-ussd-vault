@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Keep the Buildozer config
+!buildozer.spec
+
+# Buildozer output
+.buildozer/
+bin/
