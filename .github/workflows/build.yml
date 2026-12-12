@@ -1,99 +1,27 @@
-name: Build Android APK
+[app]
+title = LBK USSD Vault
+package.name = ussdvault
+package.domain = org.lbk.ussdvault
+source.dir = .
+source.include_exts = py
+version = 0.6
+requirements = python3,kivy==2.3.1,pyjnius
+orientation = portrait
+fullscreen = 0
+android.permissions =
+android.api = 33
+android.minapi = 21
+android.ndk = 25b
+android.archs = arm64-v8a, armeabi-v7a
+android.allow_backup = True
+p4a.branch = master
+ios.kivy_ios_url = https://github.com/kivy/kivy-ios
+ios.kivy_ios_branch = master
+ios.ios_deploy_url = https://github.com/phonegap/ios-deploy
+ios.ios_deploy_branch = 1.12.2
 
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 90
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Install system packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake \
-            libffi-dev libssl-dev build-essential ccache
-
-      - name: Install Buildozer
-        run: |
-          python -m pip install --upgrade pip
-          pip install buildozer "cython<3" virtualenv
-
-      - name: Cache Buildozer and Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            .buildozer
-            ~/.buildozer
-            ~/.gradle
-          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
-          restore-keys: buildozer-${{ runner.os }}-
-
-      # Buildozer tries a preview build-tools (38.0.0rc1) that does not exist,
-      # so aidl is never installed. First pass downloads the SDK (may fail),
-      # then we install a stable build-tools by hand.
-      - name: Download SDK (first pass, failure allowed)
-        run: buildozer -v android debug || true
-
-      - name: Install stable build-tools
-        run: |
-          SDK="$HOME/.buildozer/android/platform/android-sdk"
-          SDKM=$(find "$SDK" -type f -name sdkmanager -path "*bin*" | head -1)
-          echo "Using sdkmanager: $SDKM"
-          yes | "$SDKM" --sdk_root="$SDK" "build-tools;34.0.0" "platforms;android-34"
-          ls "$SDK/build-tools"
-
-      - name: First pass (downloads the Android SDK; may fail, that is OK)
-        run: buildozer -v android debug || true
-
-      - name: Install stable Android build-tools
-        run: |
-          SDK=$HOME/.buildozer/android/platform/android-sdk
-          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;34.0.0" || true
-          ls $SDK/build-tools
-
-      - name: Build debug APK
-        run: |
-          set -o pipefail
-          buildozer -v android debug 2>&1 | tee build.log
-
-      - name: Show the real error (only if the build failed)
-        if: failure()
-        run: |
-          grep -n -iE "error|failed|not found|no such|cannot|exception" build.log \
-            | grep -v -iE "ENABLE_RUNNER|log_level|warn_on" | tail -60 || true
-
-      - name: Upload build log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: build.log
-          if-no-files-found: ignore
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ussd-vault-apk
-          path: bin/*.apk
-          if-no-files-found: error
+[buildozer]
+log_level = 2
+warn_on_root = 1
 
 
