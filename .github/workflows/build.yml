@@ -71,7 +71,23 @@ jobs:
           ls $SDK/build-tools
 
       - name: Build debug APK
-        run: buildozer -v android debug
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee build.log
+
+      - name: Show the real error (only if the build failed)
+        if: failure()
+        run: |
+          grep -n -iE "error|failed|not found|no such|cannot|exception" build.log \
+            | grep -v -iE "ENABLE_RUNNER|log_level|warn_on" | tail -60 || true
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -79,4 +95,5 @@ jobs:
           name: ussd-vault-apk
           path: bin/*.apk
           if-no-files-found: error
+
 
