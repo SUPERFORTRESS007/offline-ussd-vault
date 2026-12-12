@@ -4,12 +4,14 @@ package.name = ussdvault
 package.domain = org.lbk
 
 source.dir = .
-source.include_exts = py,json
+source.include_exts = py,json,png
 source.exclude_dirs = .git,.github,.buildozer,bin,__pycache__
 
 version = 1.0.0
 
 requirements = python3,kivy==2.3.0,pyjnius
+
+icon.filename = %(source.dir)s/icon.png
 
 orientation = portrait
 fullscreen = 0
@@ -19,8 +21,9 @@ android.permissions =
 
 android.api = 34
 android.minapi = 24
-android.build_tools_version = 34.0.0
 android.archs = arm64-v8a
+android.ndk = 25b
+android.ndk_api = 24
 android.accept_sdk_license = True
 android.allow_backup = True
 
