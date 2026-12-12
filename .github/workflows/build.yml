@@ -47,6 +47,29 @@ jobs:
           key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
           restore-keys: buildozer-${{ runner.os }}-
 
+      # Buildozer tries a preview build-tools (38.0.0rc1) that does not exist,
+      # so aidl is never installed. First pass downloads the SDK (may fail),
+      # then we install a stable build-tools by hand.
+      - name: Download SDK (first pass, failure allowed)
+        run: buildozer -v android debug || true
+
+      - name: Install stable build-tools
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          SDKM=$(find "$SDK" -type f -name sdkmanager -path "*bin*" | head -1)
+          echo "Using sdkmanager: $SDKM"
+          yes | "$SDKM" --sdk_root="$SDK" "build-tools;34.0.0" "platforms;android-34"
+          ls "$SDK/build-tools"
+
+      - name: First pass (downloads the Android SDK; may fail, that is OK)
+        run: buildozer -v android debug || true
+
+      - name: Install stable Android build-tools
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;34.0.0" || true
+          ls $SDK/build-tools
+
       - name: Build debug APK
         run: buildozer -v android debug
 
@@ -56,3 +79,4 @@ jobs:
           name: ussd-vault-apk
           path: bin/*.apk
           if-no-files-found: error
+
