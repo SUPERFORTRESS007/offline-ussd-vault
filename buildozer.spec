@@ -24,6 +24,8 @@ android.minapi = 24
 android.archs = arm64-v8a
 android.ndk = 25b
 android.ndk_api = 24
+# Pin python-for-android to a stable release (master now builds Python 3.14, which Kivy 2.3.0 can't compile)
+p4a.branch = v2024.01.21
 android.accept_sdk_license = True
 android.allow_backup = True
 
