@@ -44,8 +44,8 @@ jobs:
             .buildozer
             ~/.buildozer
             ~/.gradle
-          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
-          restore-keys: buildozer-${{ runner.os }}-
+          key: buildozer-v2-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          restore-keys: buildozer-v2-${{ runner.os }}-
 
       # Buildozer tries a preview build-tools (38.0.0rc1) that does not exist,
       # so aidl is never installed. First pass downloads the SDK (may fail),
@@ -86,6 +86,7 @@ jobs:
           name: ussd-vault-apk
           path: bin/*.apk
           if-no-files-found: error
+
 
 
 
